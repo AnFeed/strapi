@@ -48,9 +48,11 @@ const app = {
   for (const uid of uids) {
     const config = saved.get(uid);
     assert.equal(config.settings.customSetting, 'preserve');
-    assert.equal(config.options.catalogEditorVersion, 1);
-    assert.deepEqual(Array.from(config.layouts.edit.flat(), x => x.name).sort(), Object.keys(models[uid].attributes).sort());
+    assert.equal(config.options.catalogEditorVersion, 2);
+    assert.deepEqual(Array.from(config.layouts.edit.flat(), x => x.name).sort(), Object.keys(models[uid].attributes).filter(name => !(definitions[uid].hidden || []).includes(name)).sort());
   }
+  assert.equal(saved.get('catalog.form-variant').metadatas.image.edit.visible, false);
+  assert.equal(saved.get(uids[0]).metadatas.image.edit.label, 'Galéria / Galerie');
   saved.get(uids[0]).metadatas.name.edit.label = 'Custom editor label';
   await runCatalogEditorSetup(app);
   assert.equal(writes.length, 4, 'rerun must preserve manual editor customization');
