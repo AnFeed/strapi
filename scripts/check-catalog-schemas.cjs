@@ -16,6 +16,7 @@ for (const [type, fields] of Object.entries(localized)) {
     assert.equal(schema.attributes[field].pluginOptions?.i18n?.localized, false, type + '.' + field);
   }
 }
+assert.equal(require('../src/api/catalog-product/content-types/catalog-product/schema.json').attributes.image.multiple, true);
 console.log('PASS: localized editorial fields and shared catalog fields');
 
 

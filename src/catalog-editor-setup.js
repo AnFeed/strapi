@@ -1,6 +1,6 @@
 'use strict';
 
-const VERSION = 1;
+const VERSION = 2;
 const definitions = {
   'api::catalog-product.catalog-product': {
     main: 'name', sort: 'productCode',
@@ -9,7 +9,7 @@ const definitions = {
       [['productCode', 4], ['name', 8]],
       [['category', 6], ['subcategory', 6]],
       [['availability', 4], ['feedType', 4], ['lifeStage', 4]],
-      [['introduction', 12]], [['image', 6], ['imageAlt', 6]],
+      [['introduction', 12]], [['image', 12]], [['imageAlt', 12]],
       [['forms', 12]], [['packages', 12]], [['ingredients', 12]],
       [['analyticalValues', 12]], [['benefits', 12]], [['usage', 12]],
       [['labelPdf', 6], ['labelFileName', 6]], [['relatedProductCodes', 12]],
@@ -24,9 +24,9 @@ const definitions = {
       feedType: ['Típus / Tip', 'Például takarmány, koncentrátum, premix. / De exemplu furaj, concentrat, premix.'],
       lifeStage: ['Életszakasz / Etapă', 'Az életkor vagy felhasználási időszak, a kiválasztott nyelven.'],
       introduction: ['Rövid bevezető / Introducere', 'A termékkártyán is megjelenő rövid leírás. / Descrierea scurtă de pe card.'],
-      image: ['Fő kép / Imagine principală', 'Négyzetes termékkép, közös HU/RO. / Imagine pătrată, comună HU/RO.'],
+      image: ['Galéria / Galerie', 'Több kép feltölthető és sorrendbe rendezhető. Az első a fő kép minden felületen. Közös HU/RO. / Încarcă și ordonează imaginile. Prima este imaginea principală peste tot; comun HU/RO.'],
       imageAlt: ['Kép leírása / Text alternativ', 'A kép rövid, értelmes leírása a kiválasztott nyelven.'],
-      forms: ['Formák és képek / Forme și imagini', 'Minden formához külön kép adható. Közös HU/RO. / Câte o imagine pentru fiecare formă; comun HU/RO.'],
+      forms: ['Formák / Forme', 'A termék elérhető formái. A képeket a Galériában kezeld. / Formele disponibile; gestionează imaginile în Galerie.'],
       packages: ['Kiszerelések / Ambalaje', 'Csak a ténylegesen elérhető kiszereléseket add hozzá. Közös HU/RO. / Adaugă ambalajele disponibile.'],
       ingredients: ['Összetevők / Ingrediente', 'A kiválasztott nyelven. / În limba selectată.'],
       analyticalValues: ['Beltartalom / Valori analitice', 'Közös számadatok és mértékegységek HU/RO; az előnézet a megnevezéseket fordítja.'],
@@ -57,7 +57,7 @@ const definitions = {
     },
   },
   'catalog.form-variant': {
-    component: true, main: 'form', rows: [[['form', 12]], [['image', 12]]],
+    component: true, main: 'form', hidden: ['image'], rows: [[['form', 12]]],
     fields: { form: ['Forma / Formă', 'pellet = granulált / granulat; meal = dercés / făinos; crumbled = morzsázott / brizurat.'], image: ['Kép / Imagine', 'Az adott forma négyzetes képe. / Imagine pătrată pentru această formă.'] },
   },
   'catalog.package-option': {
@@ -78,6 +78,9 @@ function buildConfiguration(current, definition) {
     config.metadatas[name].list = { ...config.metadatas[name].list, label };
     if (name === 'category' || name === 'products') config.metadatas[name].edit.mainField = 'name';
   }
+  for (const name of definition.hidden || []) {
+    if (config.metadatas[name]) config.metadatas[name].edit.visible = false;
+  }
   config.options = { ...config.options, catalogEditorVersion: VERSION };
   return config;
 }
@@ -93,7 +96,7 @@ async function runCatalogEditorSetup(strapi) {
     if (current.options?.catalogEditorVersion === VERSION) continue;
     const next = buildConfiguration(current, definition);
     const fields = next.layouts.edit.flat().map(field => field.name);
-    const expected = Object.keys(model.attributes).filter(name => !['id', 'createdAt', 'updatedAt', 'publishedAt', 'createdBy', 'updatedBy', 'localizations', 'locale'].includes(name));
+    const expected = Object.keys(model.attributes).filter(name => !['id', 'createdAt', 'updatedAt', 'publishedAt', 'createdBy', 'updatedBy', 'localizations', 'locale', ...(definition.hidden || [])].includes(name));
     if (expected.length !== fields.length || expected.some(name => !fields.includes(name)) || new Set(fields).size !== fields.length) throw Error('Catalog editor layout must include each content field exactly once');
     await service.updateConfiguration(model, next);
     const saved = await service.findConfiguration(model);
