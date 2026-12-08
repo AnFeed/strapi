@@ -22,6 +22,14 @@ const hooks = context.module.exports('api::catalog-product.catalog-product','pro
   await hooks.beforeUpdate({params:{where:{id:1},data:{slug:'brand'}}});
   await assert.rejects(()=>hooks.beforeUpdate({params:{where:{id:2},data:{slug:'bad%'}}}),/unsupported/);
   await hooks.beforeCreate({params:{data:{locale:'hu'}}});
-  console.log('PASS: cross-locale slugs allowed, same-locale URL/code duplicates rejected, updates and blank drafts supported');
+  rows.push({id:3,locale:'hu',slug:'horse-meal',productCode:'F8000.02'}, {id:4,locale:'hu',slug:'horse-pellet',productCode:'F8000.02'});
+  await hooks.beforeUpdate({params:{where:{id:3},data:{image:[10,11,12]}}});
+  await hooks.beforeUpdate({params:{where:{id:4},data:{productCode:'F8000.02',slug:'horse-pellet',image:[13,14,15]}}});
+  await assert.rejects(()=>hooks.beforeCreate({params:{data:{locale:'hu',slug:'horse-new',productCode:'F8000.02'}}}),/unique/);
+  await assert.rejects(()=>hooks.beforeUpdate({params:{where:{id:1},data:{productCode:'F8000.02'}}}),/unique/);
+  await assert.rejects(()=>hooks.beforeUpdate({params:{where:{id:2},data:{locale:'hu',productCode:'F8000.02',slug:'moved'}}}),/unique/);
+  await assert.rejects(()=>hooks.beforeUpdate({params:{where:{id:4},data:{slug:'horse-meal'}}}),/unique/);
+  await assert.rejects(()=>hooks.beforeUpdate({params:{where:{id:4},data:{slug:'bad%'}}}),/unsupported/);
+  console.log('PASS: horse photo edits retain existing identifiers; new duplicates, identifier/locale conflicts and invalid slugs remain rejected');
 })().catch(error=>{console.error(error);process.exitCode=1;});
 

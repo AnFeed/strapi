@@ -11,6 +11,9 @@ module.exports = function catalogLifecycles(uid, codeField) {
       await strapi.plugin('i18n').service('locales').getDefaultLocale();
     for (const field of ['slug', codeField]) {
       const value = data[field] === undefined ? existing?.[field] : data[field];
+      // Media and other edits must not revalidate unchanged legacy identifiers.
+      // Creation, identifier changes, and locale moves still require uniqueness.
+      if (updating && existing && locale === existing.locale && value === existing[field]) continue;
       // Draft editing may leave required fields blank until publication.
       if (!value) continue;
       if (field === 'slug' && !/^[A-Za-z0-9_.~-]+$/.test(value)) {
