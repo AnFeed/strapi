@@ -72,8 +72,9 @@ module.exports = {
           from: "noreply@anfeed.ro",
           subject: isFarmPreviewTest ? "[TEST] Contact fermier" : isFarmContact ? "Contact fermier" : "Contact",
           html: `
-          FirstName: ${escapeHtml(FirstName)}<br>
-          LastName: ${escapeHtml(LastName)}<br>
+          ${isFarmContact
+            ? `Name: ${escapeHtml([LastName, FirstName].filter(Boolean).join(" ").trim())}<br>`
+            : `FirstName: ${escapeHtml(FirstName)}<br>\n          LastName: ${escapeHtml(LastName)}<br>`}
           Phone: ${phoneHtml(Phone)}<br>
           Email: ${escapeHtml(email || "—")}<br>
           Message: ${escapeHtml(Message).replace(/\r?\n/g, "<br>")}<br>
