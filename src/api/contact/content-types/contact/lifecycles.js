@@ -1,3 +1,5 @@
+const renderPhoneLink = require("../../../../utils/phone-email");
+
 module.exports = {
   async afterCreate(event) {
     const { result } = event;
@@ -45,7 +47,7 @@ module.exports = {
           html: `
           FirstName: ${FirstName}<br>
           LastName: ${LastName}<br>
-          Phone: ${Phone}<br>
+          Phone: ${renderPhoneLink(Phone)}<br>
           Email: ${email || "—"}<br>
           Message: ${Message}<br>
           `,
