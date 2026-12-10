@@ -48,7 +48,7 @@ const app = {
   for (const uid of uids) {
     const config = saved.get(uid);
     assert.equal(config.settings.customSetting, 'preserve');
-    assert.equal(config.options.catalogEditorVersion, 2);
+    assert.equal(config.options.catalogEditorVersion, definitions[uid].version || 2);
     assert.deepEqual(Array.from(config.layouts.edit.flat(), x => x.name).sort(), Object.keys(models[uid].attributes).filter(name => !(definitions[uid].hidden || []).includes(name)).sort());
   }
   assert.equal(saved.get('catalog.form-variant').metadatas.image.edit.visible, false);
@@ -61,7 +61,7 @@ const app = {
   const bootstrapModule = { exports: {} }, errors = [];
   vm.runInNewContext(fs.readFileSync(path.join(root, 'src/index.js'), 'utf8'), {
     module: bootstrapModule,
-    require: name => { assert.equal(name, './catalog-editor-setup'); return { runCatalogEditorSetup: async () => { throw Error('private detail'); } }; },
+    require: name => { if (name === './catalog-retail-price-import') return { runCatalogRetailPriceImport: async () => {} }; assert.equal(name, './catalog-editor-setup'); return { runCatalogEditorSetup: async () => { throw Error('private detail'); } }; },
   });
   await bootstrapModule.exports.bootstrap({ strapi: { log: { error: message => errors.push(message) } } });
   assert.equal(errors.length, 1);

@@ -15,7 +15,28 @@
         "bulk"
       ],
       "required": true
+    },
+    "priceRon": {
+      "type": "decimal",
+      "min": 0,
+      "column": {
+        "type": "decimal",
+        "args": [
+          12,
+          2
+        ]
+      }
+    },
+    "pricePerKgRon": {
+      "type": "decimal",
+      "min": 0,
+      "column": {
+        "type": "decimal",
+        "args": [
+          12,
+          3
+        ]
+      }
     }
   }
 }
-

@@ -61,8 +61,8 @@ const definitions = {
     fields: { form: ['Forma / Formă', 'pellet = granulált / granulat; meal = dercés / făinos; crumbled = morzsázott / brizurat.'], image: ['Kép / Imagine', 'Az adott forma négyzetes képe. / Imagine pătrată pentru această formă.'] },
   },
   'catalog.package-option': {
-    component: true, main: 'size', rows: [[['size', 12]]],
-    fields: { size: ['Kiszerelés / Ambalaj', 'kg_5 = 5 kg; kg_20 = 20 kg; kg_25 = 25 kg; big_bag = Big Bag; bulk = ömlesztett / vrac.'] },
+    component: true, main: 'size', version: 3, rows: [[['size', 12]], [['priceRon', 6], ['pricePerKgRon', 6]]],
+    fields: { size: ['Kiszerelés / Ambalaj', 'kg_1 = 1 kg; kg_5 = 5 kg; kg_20 = 20 kg; kg_25 = 25 kg; big_bag = Big Bag; bulk = ömlesztett / vrac.'], priceRon: ['Ár (RON) / Preț (RON)', 'Ennek a kiszerelésnek a teljes bolti ára. Üres = nincs megadott ár. / Prețul ambalajului; gol = fără preț.'], pricePerKgRon: ['Egységár (RON/kg) / Preț unitar (RON/kg)', 'Legfeljebb 3 tizedesjegy. / Maximum 3 zecimale.'] },
   },
 };
 
@@ -81,7 +81,7 @@ function buildConfiguration(current, definition) {
   for (const name of definition.hidden || []) {
     if (config.metadatas[name]) config.metadatas[name].edit.visible = false;
   }
-  config.options = { ...config.options, catalogEditorVersion: VERSION };
+  config.options = { ...config.options, catalogEditorVersion: definition.version || VERSION };
   return config;
 }
 
@@ -93,7 +93,7 @@ async function runCatalogEditorSetup(strapi) {
     const service = strapi.plugin('content-manager').service(definition.component ? 'components' : 'content-types');
     const model = definition.component ? service.findComponent(uid) : service.findContentType(uid);
     const current = await service.findConfiguration(model);
-    if (current.options?.catalogEditorVersion === VERSION) continue;
+    if (current.options?.catalogEditorVersion === (definition.version || VERSION)) continue;
     const next = buildConfiguration(current, definition);
     const fields = next.layouts.edit.flat().map(field => field.name);
     const expected = Object.keys(model.attributes).filter(name => !['id', 'createdAt', 'updatedAt', 'publishedAt', 'createdBy', 'updatedBy', 'localizations', 'locale', ...(definition.hidden || [])].includes(name));
