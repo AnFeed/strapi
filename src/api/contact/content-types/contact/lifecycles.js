@@ -1,3 +1,32 @@
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, character => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+  })[character]);
+}
+
+function phoneHtml(phone) {
+  const display = escapeHtml(phone);
+  const number = String(phone ?? "").trim().replace(/[\s().-]/g, "");
+  return /^\+?\d{9,15}$/.test(number)
+    ? '<a href="tel:' + number + '">' + display + '</a>'
+    : display;
+}
+
+function farmSheetLink() {
+  // The actual customer worksheet URL is configured on the server, not in this repository.
+  const value = process.env.FARM_LEADS_SHEET_URL;
+  if (!value) return "";
+  try {
+    const url = new URL(value);
+    if (url.protocol !== "https:" || url.hostname !== "docs.google.com" ||
+        !/^\/spreadsheets\/d\/[A-Za-z0-9_-]+\/edit$/.test(url.pathname) ||
+        !/^\d+$/.test(url.searchParams.get("gid") || "")) return "";
+    return '<p><a href="' + escapeHtml(url.href) + '">Deschide tabelul de leaduri</a></p>';
+  } catch {
+    return "";
+  }
+}
+
 module.exports = {
   async afterCreate(event) {
     const { result } = event;
@@ -43,11 +72,12 @@ module.exports = {
           from: "noreply@anfeed.ro",
           subject: isFarmPreviewTest ? "[TEST] Contact fermier" : isFarmContact ? "Contact fermier" : "Contact",
           html: `
-          FirstName: ${FirstName}<br>
-          LastName: ${LastName}<br>
-          Phone: ${Phone}<br>
-          Email: ${email || "—"}<br>
-          Message: ${Message}<br>
+          FirstName: ${escapeHtml(FirstName)}<br>
+          LastName: ${escapeHtml(LastName)}<br>
+          Phone: ${phoneHtml(Phone)}<br>
+          Email: ${escapeHtml(email || "—")}<br>
+          Message: ${escapeHtml(Message).replace(/\r?\n/g, "<br>")}<br>
+          ${isFarmContact && !isFarmPreviewTest ? farmSheetLink() : ""}
           `,
         });
       } catch (err) {
