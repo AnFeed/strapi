@@ -61,7 +61,7 @@ const app = {
   const bootstrapModule = { exports: {} }, errors = [];
   vm.runInNewContext(fs.readFileSync(path.join(root, 'src/index.js'), 'utf8'), {
     module: bootstrapModule,
-    require: name => { if (name === './catalog-retail-price-import') return { runCatalogRetailPriceImport: async () => {} }; assert.equal(name, './catalog-editor-setup'); return { runCatalogEditorSetup: async () => { throw Error('private detail'); } }; },
+    require: name => { if (name === './catalog-retail-price-import') return { runCatalogRetailPriceImport: async () => {} }; if (name === './catalog-archive-import') return { runCatalogArchiveImport: async () => {} }; assert.equal(name, './catalog-editor-setup'); return { runCatalogEditorSetup: async () => { throw Error('private detail'); } }; },
   });
   await bootstrapModule.exports.bootstrap({ strapi: { log: { error: message => errors.push(message) } } });
   assert.equal(errors.length, 1);

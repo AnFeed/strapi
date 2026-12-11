@@ -12,7 +12,7 @@ for (const [type, fields] of Object.entries(localized)) {
   assert.ok(new RegExp(schema.attributes.slug.regex).test('valid-slug'));
   assert.ok(!new RegExp(schema.attributes.slug.regex).test('invalid%slug'));
   for (const field of fields) assert.equal(schema.attributes[field].pluginOptions?.i18n?.localized, true, type + '.' + field);
-  for (const field of type === 'catalog-product' ? ['productCode', 'availability', 'image', 'forms', 'packages', 'analyticalValues', 'labelPdf', 'labelFileName', 'relatedProductCodes'] : ['categoryCode']) {
+  for (const field of type === 'catalog-product' ? ['productCode', 'availability', 'archived', 'image', 'forms', 'packages', 'analyticalValues', 'labelPdf', 'labelFileName', 'relatedProductCodes'] : ['categoryCode']) {
     assert.equal(schema.attributes[field].pluginOptions?.i18n?.localized, false, type + '.' + field);
   }
 }

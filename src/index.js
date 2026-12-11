@@ -2,6 +2,7 @@
 
 const { runCatalogEditorSetup } = require('./catalog-editor-setup');
 const { runCatalogRetailPriceImport } = require('./catalog-retail-price-import');
+const { runCatalogArchiveImport } = require('./catalog-archive-import');
 
 module.exports = {
   register() {},
@@ -19,6 +20,11 @@ module.exports = {
     } catch (error) {
       // A rejected optional price import must not take the existing CMS down.
       strapi.log.error('[catalog-retail-prices] import failed: ' + (error.code || 'UNEXPECTED') + '; prices were not fully imported. Existing CMS startup continues.');
+    }
+    try {
+      await runCatalogArchiveImport(strapi);
+    } catch (error) {
+      strapi.log.error('[catalog-archive] import failed: ' + (error.code || 'UNEXPECTED') + '; existing CMS startup continues.');
     }
   },
 };

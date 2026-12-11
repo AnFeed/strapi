@@ -3,12 +3,13 @@
 const VERSION = 2;
 const definitions = {
   'api::catalog-product.catalog-product': {
-    main: 'name', sort: 'productCode',
-    list: ['productCode', 'name', 'category', 'availability', 'updatedAt'],
+    main: 'name', sort: 'productCode', version: 3,
+    list: ['productCode', 'name', 'category', 'availability', 'archived', 'updatedAt'],
     rows: [
       [['productCode', 4], ['name', 8]],
       [['category', 6], ['subcategory', 6]],
       [['availability', 4], ['feedType', 4], ['lifeStage', 4]],
+      [['archived', 12]],
       [['introduction', 12]], [['image', 12]], [['imageAlt', 12]],
       [['forms', 12]], [['packages', 12]], [['ingredients', 12]],
       [['analyticalValues', 12]], [['benefits', 12]], [['usage', 12]],
@@ -21,6 +22,7 @@ const definitions = {
       category: ['Kategória / Categorie', 'A termékkel azonos nyelvű kategóriát válassz. / Alege categoria în aceeași limbă.'],
       subcategory: ['Alkategória / Subcategorie', 'A kategórián belüli csoport neve. / Grupul din categorie.'],
       availability: ['Elérhetőség / Disponibilitate', 'in_store = boltban / în magazin; preorder = rendelésre / la comandă. Az üres érték egyeztetést jelent.'],
+      archived: ['Archivált / Arhivat', 'Bekapcsolva nem jelenik meg a weboldalon. Visszaállításhoz kapcsold ki. Közös HU/RO. / Activ: ascuns pe site. Dezactivează pentru reactivare; comun HU/RO.'],
       feedType: ['Típus / Tip', 'Például takarmány, koncentrátum, premix. / De exemplu furaj, concentrat, premix.'],
       lifeStage: ['Életszakasz / Etapă', 'Az életkor vagy felhasználási időszak, a kiválasztott nyelven.'],
       introduction: ['Rövid bevezető / Introducere', 'A termékkártyán is megjelenő rövid leírás. / Descrierea scurtă de pe card.'],
